@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Teachable Machine Image Classifier</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- TensorFlow & Teachable Machine -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+</head>
+<body>
+  <h1>🎨 Teachable Machine Image Classifier</h1>
+
+  <div class="card">
+    <label for="file-input" class="custom-file-upload">📁 Pilih Gambar</label>
+    <input type="file" id="file-input" accept="image/*" />
+    <img id="preview" />
+    <div id="label-container"></div>
+  </div>
+
+  <footer>Made with ❤️ using Teachable Machine & TensorFlow.js</footer>
+
+  <script type="text/javascript">
+    const MODEL_URL = "./"; // ubah jika model di subfolder
+    let model, labelContainer, maxPredictions;
+
+    async function init() {
+      console.log("Loading model...");
+      model = await tmImage.load(MODEL_URL + "model.json", MODEL_URL + "metadata.json");
+      console.log("✅ Model loaded!");
+      maxPredictions = model.getTotalClasses();
+      labelContainer = document.getElementById("label-container");
+      for (let i = 0; i < maxPredictions; i++) {
+        labelContainer.appendChild(document.createElement("div"));
+      }
+    }
+
+    init();
+
+    document.getElementById("file-input").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = document.getElementById("preview");
+      img.src = window.URL.createObjectURL(file);
+      img.onload = async () => {
+        const prediction = await model.predict(img);
+        console.log(prediction);
+        for (let i = 0; i < maxPredictions; i++) {
+          const classPrediction =
+            prediction[i].className +
+            ": " +
+            (prediction[i].probability * 100).toFixed(2) +
+            "%";
+          labelContainer.childNodes[i].innerHTML = classPrediction;
+        }
+      };
+    });
+  </script>
+</body>
+</html>
